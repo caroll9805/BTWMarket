@@ -1,0 +1,5 @@
+{"text": "I need 1,000 notebooks:\n- 48 pages\n- Squared paper\n- Glossy cover\n- Metal spiral binding\n- Delivery to Tashkent, Uzbekistan\n- Must arrive within 10 days", "expected": {"quantity": 1000, "destination_city": "Tashkent", "days": 10, "language": "en", "min_attributes": 4}}
+{"text": "Нужно 500 кружек керамических", "expected": {"quantity": 500, "language": "ru", "asks_city": true}}
+{"text": "2000 dona paxta futbolka kerak, Toshkentga 25 kun ichida yetkazib berish", "expected": {"quantity": 2000, "destination_city": "Tashkent", "days": 25, "language": "uz"}}
+{"text": "Нужно 5000 стеклянных флаконов 50 мл, доставка в Самарканд за 20 дней", "expected": {"quantity": 5000, "destination_city": "Samarkand", "days": 20, "language": "ru"}}
+{"text": "need 300 office chairs to Bukhara within 30 days", "expected": {"quantity": 300, "destination_city": "Bukhara", "days": 30, "language": "en"}}

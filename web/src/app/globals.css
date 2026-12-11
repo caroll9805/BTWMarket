@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/* Dark mode is class-based (next-themes); dark is the default theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── Design tokens ─────────────────────────
+   One electric accent (cyan) per screen. Emerald = savings, amber = warning,
+   red = critical. Every text/surface pair below meets WCAG AA (4.5:1). */
+:root {
+  /* surfaces */
+  --bg: #f5f7fb;
+  --bg-elevated: #ffffff;
+  --surface-1: rgb(255 255 255 / 0.72);
+  --surface-2: rgb(255 255 255 / 0.9);
+  --surface-sunken: rgb(7 11 20 / 0.035);
+  --hairline: rgb(7 11 20 / 0.08);
+  --hairline-strong: rgb(7 11 20 / 0.14);
+  --inner-glow: rgb(255 255 255 / 0.9);
+  --shadow-card: 0 1px 2px rgb(7 11 20 / 0.04), 0 8px 24px -12px rgb(7 11 20 / 0.12);
+
+  /* text */
+  --fg: #0b1220;
+  --fg-muted: #4a5568;
+  --fg-faint: #6b7588;
+
+  /* accent — cyan button bg with near-black ink; accent-ink for text/links */
+  --accent: #22d3ee;
+  --accent-ink: #0e7490;
+  --accent-fg: #04141a;
+  --accent-soft: rgb(34 211 238 / 0.12);
+
+  /* status (text-safe on surface) */
+  --success: #047857;
+  --success-soft: rgb(16 185 129 / 0.12);
+  --warning: #b45309;
+  --warning-soft: rgb(245 158 11 / 0.14);
+  --critical: #c81e1e;
+  --critical-soft: rgb(239 68 68 / 0.1);
+
+  /* chart: categorical (validated light, surface #fff) + sequential cyan */
+  --chart-1: #0891b2;
+  --chart-2: #7c3aed;
+  --chart-3: #d97706;
+  --chart-4: #db2777;
+  --chart-5: #2563eb;
+  --chart-grid: rgb(7 11 20 / 0.07);
+  --seq-1: #e0f7fb;
+  --seq-2: #a5e8f4;
+  --seq-3: #5ccfe6;
+  --seq-4: #1aa3c2;
+  --seq-5: #0b6f88;
+  /* diverging: cheaper (cyan) ← neutral gray → pricier (pink) */
+  --div-neg-2: #0e7490;
+  --div-neg-1: #9be6f3;
+  --div-mid: #e4e8ef;
+  --div-pos-1: #f9cde0;
+  --div-pos-2: #f28cbb;
+  --div-pos-3: #be185d;
+
+  --aurora-a: rgb(99 102 241 / 0.18);
+  --aurora-b: rgb(34 211 238 / 0.18);
+  --aurora-c: rgb(16 185 129 / 0.14);
+  --spotlight: rgb(34 211 238 / 0.1);
+  --grain-opacity: 0.025;
+}
+
+.dark {
+  --bg: #070b14;
+  --bg-elevated: #0b1120;
+  --surface-1: rgb(255 255 255 / 0.03);
+  --surface-2: rgb(255 255 255 / 0.055);
+  --surface-sunken: rgb(0 0 0 / 0.25);
+  --hairline: rgb(255 255 255 / 0.08);
+  --hairline-strong: rgb(255 255 255 / 0.13);
+  --inner-glow: rgb(255 255 255 / 0.06);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 20px 40px -24px rgb(0 0 0 / 0.8);
+
+  --fg: #e8eef8;
+  --fg-muted: #9aa6bc;
+  --fg-faint: #7c88a0;
+
+  --accent: #22d3ee;
+  --accent-ink: #22d3ee;
+  --accent-fg: #04141a;
+  --accent-soft: rgb(34 211 238 / 0.1);
+
+  --success: #34d399;
+  --success-soft: rgb(52 211 153 / 0.1);
+  --warning: #fbbf24;
+  --warning-soft: rgb(251 191 36 / 0.1);
+  --critical: #f87171;
+  --critical-soft: rgb(248 113 113 / 0.1);
+
+  /* validated dark, surface #0b1120 */
+  --chart-1: #0ea5c6;
+  --chart-2: #8b5cf6;
+  --chart-3: #d97706;
+  --chart-4: #ec4899;
+  --chart-5: #3b82f6;
+  --chart-grid: rgb(255 255 255 / 0.06);
+  --seq-1: #0c2a36;
+  --seq-2: #0e4a5c;
+  --seq-3: #0f7590;
+  --seq-4: #19a7c6;
+  --seq-5: #67e3f6;
+  --div-neg-2: #0e7490;
+  --div-neg-1: #164e63;
+  --div-mid: #1c2331;
+  --div-pos-1: #4a1d36;
+  --div-pos-2: #8a2558;
+  --div-pos-3: #be185d;
+
+  --aurora-a: rgb(99 102 241 / 0.22);
+  --aurora-b: rgb(34 211 238 / 0.16);
+  --aurora-c: rgb(16 185 129 / 0.14);
+  --spotlight: rgb(34 211 238 / 0.08);
+  --grain-opacity: 0.04;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--surface-sunken);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", monospace;
+
+  /* type scale 56 / 40 / 28 / 20 / 16 / 14 (+12 caption) */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: 2.5rem;
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.35;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.45;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.75rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: rgb(34 211 238 / 0.3);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* Layered glass: blur + 1px hairline + soft inner glow */
+@utility glass {
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  box-shadow: inset 0 1px 0 var(--inner-glow), var(--shadow-card);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+@utility glass-strong {
+  background: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: inset 0 1px 0 var(--inner-glow), var(--shadow-card);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+}
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--fg) 30%, var(--accent-ink) 70%, #34d399 110%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  font-weight: 500;
+}
+
+/* Aurora drift behind the hero */
+@keyframes aurora {
+  0% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(5%, 3%, 0) rotate(8deg) scale(1.08); }
+  100% { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1); }
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.8; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Agent "working" label: a soft light sweep across the text (static under reduced motion). */
+@utility shimmer-text {
+  background: linear-gradient(90deg, var(--fg) 0%, var(--fg) 40%, var(--accent-ink) 50%, var(--fg) 60%, var(--fg) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+}

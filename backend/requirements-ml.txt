@@ -1,0 +1,4 @@
+# Optional heavy models (pip install -r requirements-ml.txt, then EMBEDDINGS_PROVIDER=e5).
+# Prophet is picked up automatically for seasonal baselines when installed.
+sentence-transformers==3.3.1
+prophet==1.1.6

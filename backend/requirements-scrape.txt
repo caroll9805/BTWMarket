@@ -1,0 +1,2 @@
+# Optional: Playwright scraper sources (the `scraper` compose profile installs this + Chromium).
+playwright==1.49.1

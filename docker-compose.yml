@@ -1,0 +1,92 @@
+# Fixed project name: the data volumes are procuraai_pgdata / procuraai_uploads (the folder was renamed from ProcuraAI).
+name: procuraai
+
+services:
+  db:   # PostgreSQL 16 + TimescaleDB + pgvector (infra/db/Dockerfile); compatible with the old postgres:16-alpine volume
+    build: ./infra/db
+    image: btwmarket-db:pg16
+    command: ["postgres", "-c", "shared_preload_libraries=timescaledb", "-c", "timescaledb.telemetry_level=off"]
+    environment:
+      POSTGRES_USER: procura
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-procura}
+      POSTGRES_DB: procura
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U procura"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  mailpit:   # local test SMTP inbox: http://localhost:8026
+    image: axllent/mailpit:latest
+    ports: ["${MAILPIT_PORT:-8026}:8025"]
+
+  backend:
+    build: ./backend
+    image: btwmarket-backend:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://procura:${POSTGRES_PASSWORD:-procura}@db:5432/procura
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    volumes: [uploads:/data/uploads]
+    ports: ["${BACKEND_PORT:-8001}:8000"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8000/api/monitor/public/stats')\""]
+      interval: 10s
+      retries: 30
+      start_period: 120s
+
+  worker:   # Celery worker + beat: inbox polling, FX, workflow watchdog, Monitor refresh
+    image: btwmarket-backend:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://procura:${POSTGRES_PASSWORD:-procura}@db:5432/procura
+      REDIS_URL: redis://redis:6379/0
+    command: celery -A app.workers.tasks worker -B --loglevel=info
+    depends_on:
+      backend: {condition: service_healthy}
+    volumes: [uploads:/data/uploads]
+
+  telegram:   # Telegram bot for sellers and buyers (needs TELEGRAM_BOT_TOKEN in .env; idles otherwise)
+    image: btwmarket-backend:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://procura:${POSTGRES_PASSWORD:-procura}@db:5432/procura
+    command: python -m app.telegram_bot
+    depends_on:
+      backend: {condition: service_healthy}
+    restart: unless-stopped
+
+  web:   # Next.js app (landing, Monitor, design system): http://localhost:3000
+    build: ./web
+    environment:
+      API_URL: http://backend:8000
+    depends_on: [backend]
+    ports: ["${WEB_PORT:-3000}:3000"]
+
+  frontend:   # legacy Vite SPA (procurement v0.3), kept until web/ reaches parity: http://localhost:8081
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["${FRONTEND_PORT:-8081}:80"]
+
+  searxng:   # self-hosted web search: the agent finds manufacturers and dealers beyond BTWMarket (SEARCH_PROVIDER=searxng)
+    image: searxng/searxng:latest
+    ports: ["127.0.0.1:8888:8080"]
+    restart: unless-stopped
+    volumes: ["./infra/searxng:/etc/searxng"]
+
+  ollama:   # optional local LLM: docker compose --profile ai up -d ollama; then LLM_PROVIDER=ollama, OLLAMA_BASE_URL=http://ollama:11434
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    volumes: [ollama:/root/.ollama]
+    ports: ["11434:11434"]
+
+volumes:
+  pgdata:
+  uploads:
+  ollama:
